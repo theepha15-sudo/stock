@@ -1142,9 +1142,13 @@ const SEED={
 
 /* ---------- State ---------- */
 let DB=null;
-const APP_BUILD='PGFIT-2026.11.28i';
+const APP_BUILD='DOCVIEW-2026.11.30c';
 /* บันทึกการแก้ไขล่าสุด (แสดงเมื่อเอาเมาส์ชี้ที่ build — ไม่เอาไปต่อท้าย APP_BUILD เพราะทำให้แถบบนล้นจอ) */
 const APP_NOTE=[
+ 'DOCVIEW-2026.11.30c · หน้าต่าง 📝 เปิดไฟล์เพื่อแก้ไข เพิ่มทางเลือกสำหรับเครื่องที่ไม่มีตัวช่วย RTK Open : 👁 เปิดดูใน Office (อ่านอย่างเดียว · ms-excel/ms-word:ofv|u|http ของแม่ข่าย) และ Excel 🌐 ดูในเบราว์เซอร์ (SheetJS แปลงเป็นตาราง · พิมพ์ได้ · ไม่ต้องดาวน์โหลด จึงไม่โดน Chrome บล็อก) · `docViewRO(mode)` ใช้ window.__rtkDocU จาก docOfficeEdit',
+ 'DOCEDIT-2026.11.30b · คลิกไฟล์ Excel/Word/PowerPoint ในคลังเอกสาร (หน้าต่างเปิดโฟลเดอร์ · ลิงก์ 🔗 ทุกจุดที่เรียก mnLinkOpen) : เดิมดาวน์โหลดสำเนา → Chrome บล็อก "การดาวน์โหลดที่ไม่ปลอดภัย" (http) และแก้แล้วไม่ทับต้นฉบับ · ตอนนี้ docs:// ที่เป็นไฟล์ Office = docOfficeEdit (ตัวช่วย RTK Open เปิดไฟล์จริงบนแม่ข่าย แก้แล้ว Ctrl+S ทับต้นฉบับ) · PDF/รูป เปิดดูเหมือนเดิม',
+ 'INVPPAP-2026.11.30a · สินค้าคงคลัง : คอลัมน์ลิงก์ DWG เปลี่ยนชื่อเป็น DWG ลูกค้า (ช่องเดิม dwg · ลิงก์เดิมอยู่ครบ) · เพิ่มคอลัมน์ลิงก์แนบ PPAP (ppap) และ DWG RTK (dwgr) ต่อจาก DWG ลูกค้า · ซ่อน/แสดงได้ (🙈 หัวคอลัมน์ · เมนู 👁 คอลัมน์ · ตั้งต้นแสดง) · ลิงก์รวมทีละช่องตามกติกา lnkTs เดิม',
+ 'PGFIX-2026.11.28j · แก้ แถวซ้อน/แถบ ⟷ เลื่อนซ้าย–ขวา ซ้ำเต็มหน้า (รับวัตถุดิบ ฯลฯ) จาก PGFIT : ปุ่ม ↔ เต็มจอ แทรกระหว่างแถบเลื่อนด้านบน (tbl-topscroll) กับตาราง → setupDualScroll หาแถบเดิมไม่เจอ สร้างแถบ+ป้ายใหม่ → pgFitRun ย้ายปุ่ม → วนไม่จบ · ตอนนี้ปุ่มวางก่อนกลุ่ม ป้าย/แถบเลื่อนด้านบน (`pgFitAnchor`) + ล้างแถบซ้ำที่ค้าง',
  'PGFIT-2026.11.28i · ตารางพอดีจอทุกหน้า (ขยายผลจากสินค้าคงคลัง/ใบเบิกจ่าย/ใบเบิกวัตถุดิบ) : `pgFitRun` ทุกตาราง .tbl-wrap ใน #content (ไม่รวมหน้าต่าง modal และ #fgiTblWrap/#invTblWrap/#wdTblWrap ที่มีของเดิม) ที่กว้างเกินจอ → CSS เดียวกับใบเบิกจ่าย + zoom ≥0.55 · ปุ่ม ↔ เต็มจอ: เปิด/ปิด เหนือตารางแรกที่ล้นจอ (`pgFitToggle` จำแยกต่อหน้า localStorage rtk_pgfit_<route> · ตั้งต้นเปิด) · MutationObserver บน #content (หน่วง 150 ms) + resize',
  'INVFIT-2026.11.28h · สินค้าคงคลัง : หัวคอลัมน์ เกรดเหล็ก → เกรด · ตารางพอดีจออัตโนมัติ (`invFit` #invTblWrap · CSS เดียวกับใบเบิกจ่าย FGIFIT_CSS · zoom ≥0.55 · resize) ปุ่ม ↔ เต็มจอ: เปิด/ปิด (`invFitToggle` localStorage rtk_invfit · ตั้งต้นเปิด) · ปิด = แบบปกติ เลื่อนซ้าย-ขวา',
  'POSUPCONV-2026.11.28g · แก้ใบวัสดุสิ้นเปลือง (SUP) แล้วเปลี่ยนประเภทเป็น วัตถุดิบ/ชุดประกอบ : เดิมใบยังเป็น type SUP (ยอดที่เข้าคงเหลือตอนอนุมัติ SUP ค้างอยู่) → ตอนนี้ approved = reverseDoc คืนยอดก่อน แล้วเปลี่ยนเป็น type PO (รับเข้าผ่านใบรับวัตถุดิบตามปกติ) · d.chg บันทึกการเปลี่ยน · ต้นเหตุ PO69225 (PK20005R0 ชุดประกอบ ถูกบันทึกเป็นวัสดุสิ้นเปลือง)',
@@ -6119,7 +6123,7 @@ let invFilter={q:'',type:'all',cust:'',plating:'',cond:'',vendor:'',sort:'type',
 /* ลำดับประเภทในตัวเลือก "เรียงตามประเภท" — ตามลำดับแท็บด้านบน */
 var INV_TYPE_ORDER=['FG','RM','ASM','RMC','SUP'];
 try{ invFilter.limit=invPageSize(); }catch(e){}
-var INV_COL_DEF={name:true,cust:true,moq:true,w100:true,issue:true,fginame:true,pckg:true,kgprice:true,pcprice:true,date:true,sale:true,shape:true,dwg:true,pfd:true,cp:true,wi:true,ops:true,pack:true,grade:true,dim:true,steel:true,perbar:true,harden:true,color:true,wfg:true,wfgtot:true,wpk:true,plateTPI:true,platePrice:true,loc:true,salePrice:true,vendor:true,prodPrice:true,plating:true,cond:true,flow:true,unitBuy:true,unitSale:true,qtime:true,adj:true,tin:true,tout:true,ng:true,atp:true,rcv:true,stk:true,cntDate:true,cntAct:true};
+var INV_COL_DEF={name:true,cust:true,moq:true,w100:true,issue:true,fginame:true,pckg:true,kgprice:true,pcprice:true,date:true,sale:true,shape:true,dwg:true,ppap:true,dwgr:true,pfd:true,cp:true,wi:true,ops:true,pack:true,grade:true,dim:true,steel:true,perbar:true,harden:true,color:true,wfg:true,wfgtot:true,wpk:true,plateTPI:true,platePrice:true,loc:true,salePrice:true,vendor:true,prodPrice:true,plating:true,cond:true,flow:true,unitBuy:true,unitSale:true,qtime:true,adj:true,tin:true,tout:true,ng:true,atp:true,rcv:true,stk:true,cntDate:true,cntAct:true};
 /* ===== สินค้าคงคลัง : 1ชิ้น/กก. · 1กก./บ. · 1ชิ้น/บ. (คำนวณอัตโนมัติ · แก้ทับได้) ===== */
 /* คีย์เทียบชนิด+ขนาดวัตถุดิบ เช่น "เหล็กกลม 25 มม." → round_steel|25 */
 function matSpecKey(txt){ try{ var pa=poParseSteel(txt); if(!pa||!pa.K)return ''; return pa.key+'|'+(Math.round((pa.d||0)*100)/100); }catch(e){ return ''; } }
@@ -6253,7 +6257,7 @@ function platePlantList(){
   return Object.keys(m).sort();
 }
 function platePlantDatalist(){ return '<datalist id="dl_platePlants">'+platePlantList().map(function(v){ return '<option value="'+esc(v)+'">'; }).join('')+'</datalist>'; }
-function openColMenu(){const cols=[['date','วันที่'],['name','ชื่อ'],['cust','ลูกค้า'],['moq','MOQ'],['issue','ชื่อเบิก (ใช้ตอนเบิกวัตถุดิบ)'],['fginame','ใบเบิกจ่ายสำเร็จรูป (ชื่อในใบเบิกจ่าย)'],['sale','ขาย (ชื่อขายลูกค้า)'],['shape','แบบ/รูป'],['dwg','DWG'],['docno','เลขที่เอกสาร'],['pfd','PFD'],['cp','CP'],['wi','WI'],['ops','OPS'],['pack','PACKING'],['grade','เกรดเหล็ก'],['dim','งานโตxยาว'],['steel','ใช้เหล็ก'],['perbar','1 เส้น/ชิ้นงาน'],['pckg','วัตถุดิบ 1ชิ้น/กก. (น้ำหนัก/ชิ้น)'],['kgprice','วัตถุดิบ 1กก./บ. (ราคาวัตถุดิบล่าสุด)'],['pcprice','วัตถุดิบ 1ชิ้น/บ. (ต้นทุนวัตถุดิบ/ชิ้น)'],['harden','ชุบแข็ง'],['plant','โรงชุบ'],['color','ชุบสี'],['wfg','W/FG (น้ำหนักผลิตเสร็จ)'],['w100','100 ชิ้น/กก. (ชั่งจริง 100 ชิ้น)'],['wfgtot','ชิ้นงาน/1 กก.'],['wpk','ราคาชุบ 1 ชิ้น'],['plateTPI','ปรับราคาชุบ'],['platePrice','ราคาชุบ/1กก.'],['loc','จุดจัดเก็บ'],['salePrice','ราคาขาย'],['vendor','ผู้ขาย/ผลิต'],['prodPrice','ราคาผลิต'],['plating','การชุบ'],['cond','เงื่อนไขวัตถุดิบ'],['flow','สถานะการไหล'],['unitBuy','Unit/Buy (หน่วยซื้อ)'],['unitSale','Unit/Sale (หน่วยขาย)'],['qtime','Q-TIME ค้าง (รับแล้ว ยังไม่ส่งชุบ/คัดแยก)'],['adj','ปรับยอด'],['tin','รวมรับ'],['tout','รวมจ่าย'],['ng','NG'],['pcskg','1กก.=ชิ้น(MAT)'],['kgbal','คงเหลือ กก.'],['bar3','3 ม. (เส้นตัดครึ่ง)'],['atp','รอชุบ (ส่งชุบ ยังไม่รับกลับ)'],['rcv','รอคัด (พร้อมคัด ยังคัดไม่เสร็จ)'],['stk','รอชั่ง (คัดผ่าน OK ยังไม่รับเข้าสต๊อค)'],['cntDate','นับสต๊อควันที่'],['cntAct','ดำเนินการ (ผลนับสต๊อค)']];modal({title:'👁 เลือกคอลัมน์ที่แสดง',body:'<div class="hint" style="margin-bottom:8px"><span class="i">💡</span><div>ติ๊กเพื่อแสดง/ซ่อนคอลัมน์ (จำเฉพาะเครื่องนี้) · หรือกด 🙈 ที่หัวคอลัมน์เพื่อซ่อนเร็ว</div></div>'+cols.map(c=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 2px;font-size:13.5px"><input type="checkbox" ${invCols[c[0]]!==false?'checked':''} onchange="invColToggle('${c[0]}')"> ${c[1]}</label>`).join(''),footer:`<button class="btn" onclick="invColReset()">↺ แสดงทั้งหมด</button><button class="btn pri" onclick="closeModal()">ปิด</button>`});}
+function openColMenu(){const cols=[['date','วันที่'],['name','ชื่อ'],['cust','ลูกค้า'],['moq','MOQ'],['issue','ชื่อเบิก (ใช้ตอนเบิกวัตถุดิบ)'],['fginame','ใบเบิกจ่ายสำเร็จรูป (ชื่อในใบเบิกจ่าย)'],['sale','ขาย (ชื่อขายลูกค้า)'],['shape','แบบ/รูป'],['dwg','DWG ลูกค้า'],['ppap','PPAP'],['dwgr','DWG RTK'],['docno','เลขที่เอกสาร'],['pfd','PFD'],['cp','CP'],['wi','WI'],['ops','OPS'],['pack','PACKING'],['grade','เกรดเหล็ก'],['dim','งานโตxยาว'],['steel','ใช้เหล็ก'],['perbar','1 เส้น/ชิ้นงาน'],['pckg','วัตถุดิบ 1ชิ้น/กก. (น้ำหนัก/ชิ้น)'],['kgprice','วัตถุดิบ 1กก./บ. (ราคาวัตถุดิบล่าสุด)'],['pcprice','วัตถุดิบ 1ชิ้น/บ. (ต้นทุนวัตถุดิบ/ชิ้น)'],['harden','ชุบแข็ง'],['plant','โรงชุบ'],['color','ชุบสี'],['wfg','W/FG (น้ำหนักผลิตเสร็จ)'],['w100','100 ชิ้น/กก. (ชั่งจริง 100 ชิ้น)'],['wfgtot','ชิ้นงาน/1 กก.'],['wpk','ราคาชุบ 1 ชิ้น'],['plateTPI','ปรับราคาชุบ'],['platePrice','ราคาชุบ/1กก.'],['loc','จุดจัดเก็บ'],['salePrice','ราคาขาย'],['vendor','ผู้ขาย/ผลิต'],['prodPrice','ราคาผลิต'],['plating','การชุบ'],['cond','เงื่อนไขวัตถุดิบ'],['flow','สถานะการไหล'],['unitBuy','Unit/Buy (หน่วยซื้อ)'],['unitSale','Unit/Sale (หน่วยขาย)'],['qtime','Q-TIME ค้าง (รับแล้ว ยังไม่ส่งชุบ/คัดแยก)'],['adj','ปรับยอด'],['tin','รวมรับ'],['tout','รวมจ่าย'],['ng','NG'],['pcskg','1กก.=ชิ้น(MAT)'],['kgbal','คงเหลือ กก.'],['bar3','3 ม. (เส้นตัดครึ่ง)'],['atp','รอชุบ (ส่งชุบ ยังไม่รับกลับ)'],['rcv','รอคัด (พร้อมคัด ยังคัดไม่เสร็จ)'],['stk','รอชั่ง (คัดผ่าน OK ยังไม่รับเข้าสต๊อค)'],['cntDate','นับสต๊อควันที่'],['cntAct','ดำเนินการ (ผลนับสต๊อค)']];modal({title:'👁 เลือกคอลัมน์ที่แสดง',body:'<div class="hint" style="margin-bottom:8px"><span class="i">💡</span><div>ติ๊กเพื่อแสดง/ซ่อนคอลัมน์ (จำเฉพาะเครื่องนี้) · หรือกด 🙈 ที่หัวคอลัมน์เพื่อซ่อนเร็ว</div></div>'+cols.map(c=>`<label style="display:flex;gap:8px;align-items:center;padding:6px 2px;font-size:13.5px"><input type="checkbox" ${invCols[c[0]]!==false?'checked':''} onchange="invColToggle('${c[0]}')"> ${c[1]}</label>`).join(''),footer:`<button class="btn" onclick="invColReset()">↺ แสดงทั้งหมด</button><button class="btn pri" onclick="closeModal()">ปิด</button>`});}
 function flowRefToggle(){const b=document.getElementById('flowRefBody');if(!b)return;const s=b.style.display==='none';b.style.display=s?'':'none';const t=document.getElementById('flowRefBtn');if(t)t.textContent=s?'▲ ซ่อนเงื่อนไข':'▼ ดู/ปรับเงื่อนไขการไหล';}
 function flowRefHTML(open){
   const cell='style="border:1px solid var(--line);padding:6px"';
@@ -10156,7 +10160,7 @@ function prodImgClear(){prodImgSet('');}
 function prodImgPick(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>prodImgSet(e.target.result);r.readAsDataURL(f);}
 function prodImgPaste(ev){const items=(ev.clipboardData||{}).items||[];for(const it of items){if(it.type&&it.type.indexOf('image')===0){const f=it.getAsFile();if(f){const r=new FileReader();r.onload=e=>prodImgSet(e.target.result);r.readAsDataURL(f);ev.preventDefault();return;}}}}
 /* ===== เอกสารแนบของสินค้า (ลิงก์ไฟล์ในคลังเอกสาร — ไม่ฝังไฟล์) ===== */
-var PROD_DOCS=[['dwg','DWG','DWG'],['pfd','PFD','PFD'],['cp','CP','CP'],['wi','WI','WI'],['ops','OPS','OPS'],['pack','PACKING','PACKING']];
+var PROD_DOCS=[['dwg','DWG ลูกค้า','DWG'],['ppap','PPAP','PPAP'],['dwgr','DWG RTK','DWG RTK'],['pfd','PFD','PFD'],['cp','CP','CP'],['wi','WI','WI'],['ops','OPS','OPS'],['pack','PACKING','PACKING']];
 var PROD_DOC_ALL=[['shape','แบบ/รูป','แบบ/รูป']].concat(PROD_DOCS);
 function prodDocBtn(id,slot){
   var u=''; try{ u=docLinkGet(id,slot); }catch(e){}
@@ -23741,13 +23745,17 @@ function pgFitRun(){ var C=document.getElementById('content'); if(!C)return; win
       any=true; if(!first)first=w; w.classList.add('pgfit'); if(!on)return; w.classList.add('tfit');
       var sw=t.scrollWidth; if(sw>cw+2)t.style.zoom=Math.max(0.55,(cw-4)/sw).toFixed(3); });
     var b=document.getElementById('pgFitBar');
+    try{ /* ★ 28/11j ล้างแถบเลื่อน/ป้ายซ้ำที่เกิดจากรุ่น i */ Array.prototype.forEach.call(C.querySelectorAll('.tbl-wrap'),function(x){ var k=x.previousElementSibling; if(!k||!k.classList||!k.classList.contains('tbl-topscroll'))return; if(pgFitIsX(k.previousElementSibling)&&k.previousElementSibling.classList.contains('xscroll-hint'))k=k.previousElementSibling; while(pgFitIsX(k.previousElementSibling))k.previousElementSibling.remove(); }); }catch(e){}
     if(!any){ if(b)b.remove(); }
     else{ var txt=on?'↔ เต็มจอ: เปิด':'↔ เต็มจอ: ปิด';
-      if(!b||b.nextElementSibling!==first){ if(b)b.remove(); b=document.createElement('div'); b.id='pgFitBar'; b.style.cssText='display:flex;justify-content:flex-end;padding:2px 8px 0';
-        b.innerHTML='<button class="btn sm ghost" onclick="pgFitToggle()" title="ตารางพอดีความกว้างจอ (ไม่ต้องเลื่อนซ้าย-ขวา) · กดอีกครั้ง = แบบปกติ (จำแยกต่อหน้า)"></button>'; first.parentNode.insertBefore(b,first); }
+      var anc=pgFitAnchor(first);
+      if(!b||b.nextElementSibling!==anc){ if(b)b.remove(); b=document.createElement('div'); b.id='pgFitBar'; b.style.cssText='display:flex;justify-content:flex-end;padding:2px 8px 0';
+        b.innerHTML='<button class="btn sm ghost" onclick="pgFitToggle()" title="ตารางพอดีความกว้างจอ (ไม่ต้องเลื่อนซ้าย-ขวา) · กดอีกครั้ง = แบบปกติ (จำแยกต่อหน้า)"></button>'; anc.parentNode.insertBefore(b,anc); }
       b.firstChild.textContent=txt; }
   }catch(e){}
   try{ if(window.__pgFitMo)window.__pgFitMo.takeRecords(); }catch(e){} window.__pgFitBusy=0; }
+function pgFitIsX(e){ return !!(e&&e.classList&&(e.classList.contains('tbl-topscroll')||e.classList.contains('xscroll-hint'))); }
+function pgFitAnchor(w){ var a=w; while(pgFitIsX(a.previousElementSibling))a=a.previousElementSibling; return a; }
 function pgFitSoon(ms){ clearTimeout(window.__pgFitT); window.__pgFitT=setTimeout(pgFitRun,ms||150); }
 function pgFitInstall(){ var C=document.getElementById('content'); if(!C||window.__pgFitMo||typeof MutationObserver==='undefined')return;
   window.__pgFitMo=new MutationObserver(function(){ if(window.__pgFitBusy)return; pgFitSoon(150); });
@@ -28801,7 +28809,7 @@ function docOfficeEdit(u){
   if(!docIsDocsRef(u)){toast('ใช้ได้เฉพาะไฟล์ในคลังเอกสาร','err');return;}
   var scheme=docOfficeScheme(u);
   var rel=String(u).slice(7); var base=(typeof fpBase==='function')?fpBase():(location.origin||'');
-  var httpUrl=fpResolve(u);
+  var httpUrl=fpResolve(u); window.__rtkDocU=u;
   toast('กำลังเตรียมเปิดไฟล์…','ok');
   fetch(base+'/api/localpath?p='+encodeURIComponent(rel),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
     /* อยู่บนเครื่องแม่ข่ายเอง → ใช้พาธจริง (D:\...) · เครื่องลูก → ใช้ไดรฟ์/UNC ที่ map ไว้ (Z:\...) */
@@ -28822,10 +28830,27 @@ function docLaunchHelper(pathStr,scheme){
   modal({title:'📝 เปิดไฟล์เพื่อแก้ไข',size:'lg',body:
     '<div style="text-align:center;padding:6px 0 2px"><button class="btn pri" style="padding:16px 34px;font-size:17px;font-weight:800" onclick="docFireOpen()">▶ เปิดไฟล์ใน Excel / Word</button>'
     +'<div class="muted" style="font-size:12px;margin-top:8px">กดปุ่มนี้ → ไฟล์เปิดทันที · แก้ไขแล้วกด <b>Ctrl+S</b> บันทึกทับไฟล์ต้นฉบับได้เลย</div></div>'
+    +docViewROHtml()
     +'<div class="hint" style="margin-top:12px"><span class="i">💡</span><div>ครั้งแรกเบราว์เซอร์จะถามว่า "เปิด RTK Open ไหม?" — กด <b>เปิด</b> และติ๊ก <b>อนุญาตเสมอ</b> ครั้งต่อไปจะไม่ถามอีก</div></div>'
     +'<div class="kv" style="margin-top:10px;align-items:flex-start"><span class="k">ไฟล์</span><b style="word-break:break-all;font-size:12px">'+esc(pathStr)+'</b></div>'
   ,footer:'<button class="btn" onclick="closeModal()">ปิด</button><button class="btn" onclick="docCopyPath()" title="คัดลอกที่อยู่ไฟล์ ไปวางใน File Explorer">📋 คัดลอกที่อยู่</button><button class="btn" onclick="docHelperHint(_docLocalPath,_docLocalScheme)">❓ ไฟล์ไม่เปิด?</button>'});
 }
+/* ★ 30/11c เครื่องที่ไม่มีตัวช่วย RTK Open → เปิดดูอย่างเดียว */
+function docViewROHtml(){ var u=window.__rtkDocU; if(!u)return ''; var sc=docOfficeScheme(u), x=(sc==='ms-excel');
+  return '<div style="margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:8px;text-align:center"><div class="muted" style="font-size:12px;margin-bottom:6px">เครื่องนี้ไม่มีโปรแกรม RTK Open? — เปิดดูได้ (แก้ไขทับต้นฉบับไม่ได้)</div>'
+   +'<button class="btn" onclick="docViewRO(\'office\')">👁 เปิดดูใน '+(x?'Excel':(sc==='ms-word'?'Word':'PowerPoint'))+' (อ่านอย่างเดียว)</button>'
+   +(x?' <button class="btn" onclick="docViewRO(\'web\')">🌐 ดูในเบราว์เซอร์</button>':'')+'</div>'; }
+function docViewRO(mode){ var u=window.__rtkDocU; if(!u){toast('ไม่มีข้อมูลไฟล์','err');return;} var http=fpResolve(u), sc=docOfficeScheme(u);
+  if(!/^https?:/i.test(http)){ toast('ต้องเข้าผ่านเครื่องแม่ข่าย LAN','err'); return; }
+  if(mode==='office'){ try{ window.location.href=sc+':ofv|u|'+http; toast('กำลังเปิดแบบอ่านอย่างเดียว…','ok'); }catch(e){ toast('เปิดไม่สำเร็จ','err'); } return; }
+  var nm=''; try{ nm=decodeURIComponent(String(http).split('?')[0].split('/').pop()||''); }catch(e){}
+  var w=window.open('','_blank'); if(!w){ toast('เบราว์เซอร์บล็อก popup','err'); return; }
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(nm)+'</title></head><body style="font-family:Tahoma,sans-serif;padding:20px">กำลังโหลด '+esc(nm)+' …</body></html>'); w.document.close();
+  loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js').then(function(){ return fetch(http,{cache:'no-store'}); }).then(function(r){ if(!r.ok)throw new Error('HTTP '+r.status); return r.arrayBuffer(); }).then(function(buf){
+    var wb=window.XLSX.read(new Uint8Array(buf),{type:'array'}); var tabs='', html='';
+    wb.SheetNames.forEach(function(sn,i){ tabs+='<a href="#s'+i+'">'+esc(sn)+'</a>'; html+='<h3 id="s'+i+'">'+esc(sn)+'</h3>'+window.XLSX.utils.sheet_to_html(wb.Sheets[sn],{header:'',footer:''}); });
+    w.document.open(); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(nm)+'</title><style>body{margin:0;font-family:Tahoma,sans-serif}.bar{position:sticky;top:0;background:#111;color:#fff;padding:6px 10px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar a{color:#9cf}.bar button{padding:3px 12px;cursor:pointer}h3{margin:12px 8px 4px}table{border-collapse:collapse;font-size:12px;margin:0 8px 12px}td{border:1px solid #bbb;padding:2px 5px;white-space:nowrap}@media print{.bar{display:none}}</style></head><body><div class="bar"><b>👁 '+esc(nm)+'</b><span style="opacity:.7">(ดูอย่างเดียว)</span>'+(wb.SheetNames.length>1?tabs:'')+'<button onclick="window.print()">🖨️ พิมพ์</button></div>'+(html||'<p style="padding:12px">ไฟล์ว่าง</p>')+'</body></html>'); w.document.close();
+  }).catch(function(e){ try{ w.document.body.textContent='เปิดไฟล์ไม่สำเร็จ : '+(e&&e.message||e); }catch(_){} }); }
 function docFireOpen(){
   var enc=window.__rtkEnc; if(!enc){toast('ไม่มีข้อมูลไฟล์','err');return;}
   try{ window.location.href='rtkopen:'+enc; toast('กำลังเปิดไฟล์… แก้ไขแล้วกด Ctrl+S บันทึกทับได้เลย','ok'); setTimeout(closeModal,600); }
@@ -28873,6 +28898,7 @@ function docOpenReal(u){ if(!docIsDocsRef(u)){toast('ใช้ได้เฉพ
 function mnLinkOpen(u){ var raw=String(u||'').trim();
   /* docs:// ที่เป็นโฟลเดอร์หรือทางลัด (.lnk) → เปิดบนเครื่องแม่ข่ายด้วยระบบปฏิบัติการ (เปิด /docs/ ตรงๆ ไม่ได้ = not found) */
   if(raw.indexOf('docs://')===0){ var rel0=raw.slice(7); var last=(rel0.split('/').pop()||''); if(/\.lnk$/i.test(last)||!/\.[a-z0-9]{1,6}$/i.test(last)){ docsFolderOpen(rel0); return; } }
+  if(raw.indexOf('docs://')===0&&docOfficeScheme(raw)){ try{ docOfficeEdit(raw); return; }catch(e){} }   /* ★ 30/11b Office = เปิดไฟล์จริงเพื่อแก้ไข */
   u=fpResolve(raw); u=String(u||'').trim(); if(!u){toast('ยังไม่ได้ใส่ลิงก์','err');return;}
   /* ไฟล์ที่เบราว์เซอร์ต้องดาวน์โหลด (Excel/Word/ฯลฯ) จากเซิร์ฟเวอร์เดียวกัน → ดึงเป็น blob แล้วบันทึก เพื่อเลี่ยง Chrome "บล็อกการดาวน์โหลดที่ไม่ปลอดภัย" (http) */
   if(/^https?:/i.test(u) && /\.(xlsx?|xlsm|docx?|pptx?|csv|zip|rar|7z|txt|rtf)(\?|$)/i.test(u)){
