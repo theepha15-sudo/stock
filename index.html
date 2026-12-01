@@ -1142,9 +1142,10 @@ const SEED={
 
 /* ---------- State ---------- */
 let DB=null;
-const APP_BUILD='DOCVIEW-2026.11.30c';
+const APP_BUILD='SFLITE-2026.12.01a';
 /* บันทึกการแก้ไขล่าสุด (แสดงเมื่อเอาเมาส์ชี้ที่ build — ไม่เอาไปต่อท้าย APP_BUILD เพราะทำให้แถบบนล้นจอ) */
 const APP_NOTE=[
+ 'SFLITE-2026.12.01a · เครื่องช้า/พิมพ์หน่วง : ตัววัดความช้าพบ ibMatRows เรียก ~90,000 ครั้ง (864 วิ) ส่วนใหญ่จากรอบ STKFOLLOW ไล่ทุกสินค้า 1,459 รายการทุก 10 นาที (~8 วิ/รอบ เป็นก้อน 12 รายการ ~100–170 ms = พิมพ์สะดุด) · ตอนนี้ รอบ 10 นาที = ตรวจเฉพาะสินค้าที่เอกสาร/ความเคลื่อนไหว/ข้อมูลสินค้าเปลี่ยนตั้งแต่รอบก่อน (`_sfSigBuild` `_sfAffOf` กติกาเดียวกับแคช procPend) · ไล่ทั้งหมดทุก 60 นาที (หรือเปลี่ยนมาก/ตั้งค่าคลังเปลี่ยน) · ทำทีละช่วง ≤20 ms แล้วพัก · ผู้ใช้กำลังพิมพ์/คลิก (1.2 วิ) = พักก่อน · ผลยอดเหมือนเดิม · _plCtx (Forecast/CPO/แผน) ระหว่างวาดใช้ wipAgeMap/pendRecvMap ชุดเดียวต่อรอบ (เดิมคำนวณใหม่ทุก 150 ms = 8,636 ครั้ง)',
  'DOCVIEW-2026.11.30c · หน้าต่าง 📝 เปิดไฟล์เพื่อแก้ไข เพิ่มทางเลือกสำหรับเครื่องที่ไม่มีตัวช่วย RTK Open : 👁 เปิดดูใน Office (อ่านอย่างเดียว · ms-excel/ms-word:ofv|u|http ของแม่ข่าย) และ Excel 🌐 ดูในเบราว์เซอร์ (SheetJS แปลงเป็นตาราง · พิมพ์ได้ · ไม่ต้องดาวน์โหลด จึงไม่โดน Chrome บล็อก) · `docViewRO(mode)` ใช้ window.__rtkDocU จาก docOfficeEdit',
  'DOCEDIT-2026.11.30b · คลิกไฟล์ Excel/Word/PowerPoint ในคลังเอกสาร (หน้าต่างเปิดโฟลเดอร์ · ลิงก์ 🔗 ทุกจุดที่เรียก mnLinkOpen) : เดิมดาวน์โหลดสำเนา → Chrome บล็อก "การดาวน์โหลดที่ไม่ปลอดภัย" (http) และแก้แล้วไม่ทับต้นฉบับ · ตอนนี้ docs:// ที่เป็นไฟล์ Office = docOfficeEdit (ตัวช่วย RTK Open เปิดไฟล์จริงบนแม่ข่าย แก้แล้ว Ctrl+S ทับต้นฉบับ) · PDF/รูป เปิดดูเหมือนเดิม',
  'INVPPAP-2026.11.30a · สินค้าคงคลัง : คอลัมน์ลิงก์ DWG เปลี่ยนชื่อเป็น DWG ลูกค้า (ช่องเดิม dwg · ลิงก์เดิมอยู่ครบ) · เพิ่มคอลัมน์ลิงก์แนบ PPAP (ppap) และ DWG RTK (dwgr) ต่อจาก DWG ลูกค้า · ซ่อน/แสดงได้ (🙈 หัวคอลัมน์ · เมนู 👁 คอลัมน์ · ตั้งต้นแสดง) · ลิงก์รวมทีละช่องตามกติกา lnkTs เดิม',
@@ -9642,7 +9643,26 @@ function stkFollowOne(id){ var p=P(id); if(!p)return null; var root=p; try{ root
   var cur=Number(root.onHand)||0; if(Math.abs(fin-cur)<0.001)return null;
   window.__sfIn=1; try{ root.onHand=fin; move(root.id,'onHand',fin-cur,'ADJ','SYNC','อัปเดตยอดตามรายการดำเนินการ (อัตโนมัติ)'); root.ts=Date.now(); }finally{ window.__sfIn=0; }
   var r={id:root.id,pn:root.pn,from:cur,to:fin,at:new Date().toISOString()}; (window.__sfLog=window.__sfLog||[]).unshift(r); if(window.__sfLog.length>100)window.__sfLog.length=100; return r; }
-var __sfQ={}, __sfT=null, __sfAllAt=0, __sfBusy=0;
+var __sfQ={}, __sfT=null, __sfAllAt=0, __sfBusy=0, __sfSig=null, __sfFullAt=0;
+/* ★ 1/12a SFLITE : ลายเซ็นข้อมูลที่มีผลต่อรายการดำเนินการ (ใช้ _ppDocSig / _ppNmIdx ตัวเดียวกับแคช procPend) */
+function _sfSigBuild(){ var D={}, PR={}, MV={};
+  (DB.docs||[]).forEach(function(d){ if(d&&d.id)D[d.id]=_ppDocSig(d); });
+  (DB.products||[]).forEach(function(p){ if(p&&p.id)PR[p.id]=String(p.ts||p._ts||0)+'|'+(p.flow||'')+'|'+(p.stockOf||'')+'|'+(p.pn||'')+'|'+(p.name||'')+'|'+(p.onHand||0)+'|'+JSON.stringify(p.pendAdj||'')+'|'+(p.type||'')+'|'+(p.matOf||''); });
+  (DB.movements||[]).forEach(function(m){ if(m&&m.id)MV[m.id]=m.productId||''; });
+  var st=''; try{ st=JSON.stringify(((DB.settings||{}).__arc)||'')+'|'+JSON.stringify(((DB.settings||{}).__fillOff)||'')+'|'+(DB.products||[]).length; }catch(e){ st=String(Date.now()); }
+  return {D:D,PR:PR,MV:MV,ST:st}; }
+/* คืน {id:1} ของสินค้าที่ต้องตรวจ · null = เปลี่ยนมาก/ตั้งค่าเปลี่ยน → ไล่ทั้งหมด */
+function _sfAffOf(o,n){ if(!o||!n||o.ST!==n.ST)return null;
+  var aff={}, nChg=0, bad=false, _ni=null, mark=function(ps){ (ps||[]).forEach(function(x){ if(x)aff[x]=1; }); },
+    markN=function(ks){ if(!ks||!ks.length)return; _ni=_ni||_ppNmIdx(); ks.forEach(function(k){ (_ni[k]||[]).forEach(function(x){ aff[x]=1; }); }); };
+  Object.keys(n.D).forEach(function(k){ var a=n.D[k], b=o.D[k]; if(b&&b.t===a.t)return; nChg++; markN(a.nm); if(b)markN(b.nm); mark(a.p); if(b)mark(b.p); });
+  Object.keys(o.D).forEach(function(k){ if(n.D[k])return; nChg++; markN(o.D[k].nm); mark(o.D[k].p); });
+  Object.keys(n.PR).forEach(function(k){ if(o.PR[k]!==n.PR[k]){ nChg++; aff[k]=1; } }); Object.keys(o.PR).forEach(function(k){ if(n.PR[k]==null){ nChg++; aff[k]=1; } });
+  Object.keys(n.MV).forEach(function(k){ if(o.MV[k]==null&&n.MV[k])aff[n.MV[k]]=1; }); Object.keys(o.MV).forEach(function(k){ if(n.MV[k]==null&&o.MV[k])aff[o.MV[k]]=1; });
+  if(nChg>400)return null;
+  var out={}; Object.keys(aff).forEach(function(id){ out[id]=1; try{ Object.keys(ibIdGroup(id)).forEach(function(g){ out[g]=1; }); }catch(e){}
+    try{ var p=P(id); if(p){ if(p.stockOf)out[p.stockOf]=1; stockKids(id).forEach(function(k){ out[k.id]=1; }); if(p.matOf)out[p.matOf]=1; } }catch(e){} });
+  return out; }
 function stkFollowReady(){ if(!stkAutoOn())return false; try{ if(MK_MODE)return false; }catch(e){} try{ if(typeof lanMode!=='undefined'&&lanMode&&!(lanOK&&lanLastUpdated))return false; }catch(e){} return true; }
 var __sfDue=0;
 function stkFollowAt(ms){ var due=Date.now()+ms; if(__sfT&&__sfDue<=due)return; if(__sfT)clearTimeout(__sfT); __sfDue=due; __sfT=setTimeout(stkFollowRun,ms); }
@@ -9650,11 +9670,24 @@ function stkFollowQueue(id){ if(!id)return; __sfQ[id]=1; if(!__sfBusy)stkFollowA
 function stkFollowKick(){ if(__sfT||__sfBusy)return; var due=__sfAllAt?(__sfAllAt+600000):(Date.now()+20000); stkFollowAt(Math.max(1500,due-Date.now())); }
 function stkFollowRun(){ __sfT=null; __sfDue=0; if(__sfBusy)return; if(!stkFollowReady()){ stkFollowAt(30000); return; }
   var ids=Object.keys(__sfQ); __sfQ={}; var full=!__sfAllAt||(Date.now()-__sfAllAt>=600000);
-  if(full){ __sfAllAt=Date.now(); var seen={}; ids.forEach(function(i){ seen[i]=1; }); (DB.products||[]).forEach(function(p){ if(p&&!p.stockOf&&!seen[p.id])ids.push(p.id); }); }
+  if(full){ __sfAllAt=Date.now(); var seen={}; ids.forEach(function(i){ seen[i]=1; });
+    /* ★ 1/12a SFLITE : รอบ 10 นาที = เฉพาะสินค้าที่ข้อมูลเปลี่ยน · ไล่ทั้งหมดทุก 60 นาที */
+    var _ns=null, _aff=null; try{ _ns=_sfSigBuild(); }catch(e){ _ns=null; }
+    var _all=!_ns||!__sfSig||!__sfFullAt||(Date.now()-__sfFullAt>=3600000);
+    if(!_all){ try{ _aff=_sfAffOf(__sfSig,_ns); }catch(e){ _aff=null; } if(!_aff)_all=true; }
+    __sfSig=_ns; if(_all)__sfFullAt=Date.now();
+    if(_all)(DB.products||[]).forEach(function(p){ if(p&&!p.stockOf&&!seen[p.id])ids.push(p.id); });
+    else Object.keys(_aff).forEach(function(id){ if(!seen[id]&&P(id)){ seen[id]=1; ids.push(id); } });
+    window.__sfScan={at:new Date().toISOString(),all:_all,n:ids.length}; }
   if(!ids.length){ stkFollowKick(); return; }
   __sfBusy=1; var i=0, ch=[];
-  (function step(){ try{ var end=Math.min(ids.length,i+12); for(;i<end;i++){ try{ var r=stkFollowOne(ids[i]); if(r)ch.push(r); }catch(e){} } }catch(e){}
-    if(i<ids.length){ setTimeout(step,40); return; }
+  var _wait=0;
+  (function step(){ /* ★ 1/12a ผู้ใช้กำลังพิมพ์/คลิก → พักก่อน (สูงสุด ~60 วิ) · ทำทีละช่วง ≤20 ms */
+    try{ if(i<ids.length&&_wait<100&&Date.now()-_lastAct<1200){ _wait++; setTimeout(step,600); return; } }catch(e){}
+    var _t0=performance.now();
+    try{ for(;i<ids.length;){ try{ var r=stkFollowOne(ids[i]); if(r)ch.push(r); }catch(e){} i++; if(performance.now()-_t0>(document.hidden?250:20))break; } }catch(e){}   /* หน้าซ่อน = ไม่มีคนพิมพ์ ทำช่วงยาวได้ (เบราว์เซอร์หน่วงตัวจับเวลาหน้าซ่อน ≥1 วิ) */
+    window.__sfProg=i+'/'+ids.length;
+    if(i<ids.length){ setTimeout(step,document.hidden?0:30); return; }
     __sfBusy=0;
     if(ch.length){ try{ tdbBust(); }catch(e){} try{ ensureSettings(); DB.settings.__sfLast={at:new Date().toISOString(),n:ch.length,list:ch.slice(0,20).map(function(r){ return r.pn+' '+r.from+'→'+r.to; })}; }catch(e){} try{ saveDB(); }catch(e){}
       try{ toast('🔄 อัปเดตยอดสินค้าคงคลังตามรายการดำเนินการ '+ch.length+' รายการ : '+ch.slice(0,4).map(function(r){ return r.pn+' '+fmt(r.from)+' → '+fmt(r.to); }).join(' · ')+(ch.length>4?' …':''),'ok'); }catch(e){}
@@ -38179,7 +38212,8 @@ function viewDemand(el){
 function planSet(t){planTab=t;render()}
 function plOnOrderMap(){const m={};DB.docs.filter(x=>x.type==='PRD'&&(x.status==='approved'||x.status==='pending')&&!x.imported).forEach(x=>(x.lines||[]).forEach(ll=>{const kk=ll.fgId||('pn:'+((ll.name||'').split(' ')[0]));m[kk]=(m[kk]||0)+(ll.qty||0)}));return m;}
 var _plMemo={t:0,pr:null,wam:null,vend:null};
-function _plCtx(){ if(!_plMemo.pr||Date.now()-_plMemo.t>150){try{_plMemo.pr=pendRecvMap();_plMemo.wam=wipAgeMap();_plMemo.vend=invVendorMap();_plMemo.ipc=null;}catch(e){_plMemo.pr=_plMemo.pr||{};_plMemo.wam=_plMemo.wam||{};_plMemo.vend=_plMemo.vend||{};}_plMemo.t=Date.now();} return _plMemo; }
+function _plCtx(){ /* ★ 1/12a ระหว่างวาด (rx) ใช้ชุดเดียวต่อรอบ */ try{ var _c=rx('plCtx',function(){ return {pr:pendRecvMap(),wam:wipAgeMap(),vend:invVendorMap()}; }); if(_c&&_c.pr&&_c.wam&&_c.vend){ if(_plMemo.c!==_c){ _plMemo.c=_c; _plMemo.pr=_c.pr; _plMemo.wam=_c.wam; _plMemo.vend=_c.vend; _plMemo.ipc=null; _plMemo.t=Date.now(); } return _plMemo; } }catch(e){}
+  if(!_plMemo.pr||Date.now()-_plMemo.t>150){try{_plMemo.pr=pendRecvMap();_plMemo.wam=wipAgeMap();_plMemo.vend=invVendorMap();_plMemo.ipc=null;}catch(e){_plMemo.pr=_plMemo.pr||{};_plMemo.wam=_plMemo.wam||{};_plMemo.vend=_plMemo.vend||{};}_plMemo.t=Date.now();} return _plMemo; }
 /* ★ ชิ้นงานซื้อมาขายไป : วัตถุดิบที่มีชื่อ "ขาย" (saleName) ตรงกับ PART NO. ในแผน — ใช้เมื่อไม่พบสินค้าสำเร็จรูป */
 function plSaleRM(nm){ try{ var n=normPN(String(nm||'').trim().split(/\s+/)[0]); if(n.length<5)return null;
   var rms=(DB.products||[]).filter(function(p){ return p&&p.type==='RM'&&!p.stockOf&&String(p.saleName||'').trim(); });
